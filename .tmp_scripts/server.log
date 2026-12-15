@@ -1,0 +1,249 @@
+
+> memora@1.0.0 start
+> next start
+
+▲ Next.js 16.2.10
+- Local:         http://localhost:3000
+- Network:       http://192.168.190.1:3000
+✓ Ready in 264ms
+[31m[auth][error][0m MissingCSRF: CSRF token was missing during an action callback. Read more at https://errors.authjs.dev#missingcsrf
+    at ri (D:\memora\.next\server\chunks\_1ehpg1c._.js:1:82486)
+    at iC (D:\memora\.next\server\chunks\_1ehpg1c._.js:404:50715)
+    at async iU (D:\memora\.next\server\chunks\_1ehpg1c._.js:404:54973)
+    at async rJ.do (D:\memora\node_modules\next\dist\compiled\next-server\app-route-turbo.runtime.prod.js:5:20930)
+    at async rJ.handle (D:\memora\node_modules\next\dist\compiled\next-server\app-route-turbo.runtime.prod.js:5:25785)
+    at async u (D:\memora\.next\server\chunks\[root-of-the-server]__1ppa71c._.js:1:5985)
+    at async rJ.handleResponse (D:\memora\node_modules\next\dist\compiled\next-server\app-route-turbo.runtime.prod.js:1:119701)
+    at async l (D:\memora\.next\server\chunks\[root-of-the-server]__1ppa71c._.js:1:7026)
+    at async Module._ [as handler] (D:\memora\.next\server\chunks\[root-of-the-server]__1ppa71c._.js:1:8133)
+    at async NextNodeServer.renderToResponseWithComponentsImpl (D:\memora\node_modules\next\dist\server\base-server.js:1462:9)
+    at async NextNodeServer.renderPageComponent (D:\memora\node_modules\next\dist\server\base-server.js:1514:24)
+    at async NextNodeServer.renderToResponseImpl (D:\memora\node_modules\next\dist\server\base-server.js:1564:32)
+    at async NextNodeServer.pipeImpl (D:\memora\node_modules\next\dist\server\base-server.js:1044:25)
+    at async NextNodeServer.handleCatchallRenderRequest (D:\memora\node_modules\next\dist\server\next-server.js:338:17)
+    at async NextNodeServer.handleRequestImpl (D:\memora\node_modules\next\dist\server\base-server.js:935:17)
+    at async invokeRender (D:\memora\node_modules\next\dist\server\lib\router-server.js:266:21)
+[31m[auth][error][0m MissingCSRF: CSRF token was missing during an action callback. Read more at https://errors.authjs.dev#missingcsrf
+    at ri (D:\memora\.next\server\chunks\_1ehpg1c._.js:1:82486)
+    at iC (D:\memora\.next\server\chunks\_1ehpg1c._.js:404:50715)
+    at async iU (D:\memora\.next\server\chunks\_1ehpg1c._.js:404:54973)
+    at async rJ.do (D:\memora\node_modules\next\dist\compiled\next-server\app-route-turbo.runtime.prod.js:5:20930)
+    at async rJ.handle (D:\memora\node_modules\next\dist\compiled\next-server\app-route-turbo.runtime.prod.js:5:25785)
+    at async u (D:\memora\.next\server\chunks\[root-of-the-server]__1ppa71c._.js:1:5985)
+    at async rJ.handleResponse (D:\memora\node_modules\next\dist\compiled\next-server\app-route-turbo.runtime.prod.js:1:119701)
+    at async l (D:\memora\.next\server\chunks\[root-of-the-server]__1ppa71c._.js:1:7026)
+    at async Module._ [as handler] (D:\memora\.next\server\chunks\[root-of-the-server]__1ppa71c._.js:1:8133)
+    at async NextNodeServer.renderToResponseWithComponentsImpl (D:\memora\node_modules\next\dist\server\base-server.js:1462:9)
+    at async NextNodeServer.renderPageComponent (D:\memora\node_modules\next\dist\server\base-server.js:1514:24)
+    at async NextNodeServer.renderToResponseImpl (D:\memora\node_modules\next\dist\server\base-server.js:1564:32)
+    at async NextNodeServer.pipeImpl (D:\memora\node_modules\next\dist\server\base-server.js:1044:25)
+    at async NextNodeServer.handleCatchallRenderRequest (D:\memora\node_modules\next\dist\server\next-server.js:338:17)
+    at async NextNodeServer.handleRequestImpl (D:\memora\node_modules\next\dist\server\base-server.js:935:17)
+    at async invokeRender (D:\memora\node_modules\next\dist\server\lib\router-server.js:266:21)
+[31m[auth][error][0m MissingCSRF: CSRF token was missing during an action callback. Read more at https://errors.authjs.dev#missingcsrf
+    at ri (D:\memora\.next\server\chunks\_1ehpg1c._.js:1:82486)
+    at iC (D:\memora\.next\server\chunks\_1ehpg1c._.js:404:50715)
+    at async iU (D:\memora\.next\server\chunks\_1ehpg1c._.js:404:54973)
+    at async rJ.do (D:\memora\node_modules\next\dist\compiled\next-server\app-route-turbo.runtime.prod.js:5:20930)
+    at async rJ.handle (D:\memora\node_modules\next\dist\compiled\next-server\app-route-turbo.runtime.prod.js:5:25785)
+    at async u (D:\memora\.next\server\chunks\[root-of-the-server]__1ppa71c._.js:1:5985)
+    at async rJ.handleResponse (D:\memora\node_modules\next\dist\compiled\next-server\app-route-turbo.runtime.prod.js:1:119701)
+    at async l (D:\memora\.next\server\chunks\[root-of-the-server]__1ppa71c._.js:1:7026)
+    at async Module._ [as handler] (D:\memora\.next\server\chunks\[root-of-the-server]__1ppa71c._.js:1:8133)
+    at async NextNodeServer.renderToResponseWithComponentsImpl (D:\memora\node_modules\next\dist\server\base-server.js:1462:9)
+    at async NextNodeServer.renderPageComponent (D:\memora\node_modules\next\dist\server\base-server.js:1514:24)
+    at async NextNodeServer.renderToResponseImpl (D:\memora\node_modules\next\dist\server\base-server.js:1564:32)
+    at async NextNodeServer.pipeImpl (D:\memora\node_modules\next\dist\server\base-server.js:1044:25)
+    at async NextNodeServer.handleCatchallRenderRequest (D:\memora\node_modules\next\dist\server\next-server.js:338:17)
+    at async NextNodeServer.handleRequestImpl (D:\memora\node_modules\next\dist\server\base-server.js:935:17)
+    at async invokeRender (D:\memora\node_modules\next\dist\server\lib\router-server.js:266:21)
+Vector leg failed: Error: Embedding provider (text-embedding-3-small) failed: Incorrect API key provided: your_ope***_key. You can find your API key at https://platform.openai.com/account/api-keys.
+    at Object.s [as embed] (D:\memora\.next\server\chunks\_079e4e1._.js:68:3022)
+    at async (D:\memora\.next\server\chunks\[root-of-the-server]__1a55u95._.js:38:547)
+    at async s (D:\memora\.next\server\chunks\[root-of-the-server]__1a55u95._.js:38:414)
+    at async u (D:\memora\.next\server\chunks\[root-of-the-server]__1a55u95._.js:38:1847)
+    at async i (D:\memora\.next\server\chunks\[root-of-the-server]__1ra_x3a._.js:1:460)
+    at async u (D:\memora\.next\server\chunks\[root-of-the-server]__1ra_x3a._.js:1:4069)
+    at async l (D:\memora\.next\server\chunks\[root-of-the-server]__1ra_x3a._.js:1:5110)
+    at async Module.y [as handler] (D:\memora\.next\server\chunks\[root-of-the-server]__1ra_x3a._.js:1:6217)
+Vector leg failed: Error: Embedding provider (text-embedding-3-small) failed: Incorrect API key provided: your_ope***_key. You can find your API key at https://platform.openai.com/account/api-keys.
+    at Object.s [as embed] (D:\memora\.next\server\chunks\_079e4e1._.js:68:3022)
+    at async (D:\memora\.next\server\chunks\[root-of-the-server]__1a55u95._.js:38:547)
+    at async s (D:\memora\.next\server\chunks\[root-of-the-server]__1a55u95._.js:38:414)
+    at async u (D:\memora\.next\server\chunks\[root-of-the-server]__1a55u95._.js:38:1847)
+    at async i (D:\memora\.next\server\chunks\[root-of-the-server]__1ra_x3a._.js:1:460)
+    at async u (D:\memora\.next\server\chunks\[root-of-the-server]__1ra_x3a._.js:1:4069)
+    at async l (D:\memora\.next\server\chunks\[root-of-the-server]__1ra_x3a._.js:1:5110)
+    at async Module.y [as handler] (D:\memora\.next\server\chunks\[root-of-the-server]__1ra_x3a._.js:1:6217)
+Vector leg failed: Error: Embedding provider (text-embedding-3-small) failed: Incorrect API key provided: your_ope***_key. You can find your API key at https://platform.openai.com/account/api-keys.
+    at Object.s [as embed] (D:\memora\.next\server\chunks\_079e4e1._.js:68:3022)
+    at async (D:\memora\.next\server\chunks\[root-of-the-server]__1a55u95._.js:38:547)
+    at async s (D:\memora\.next\server\chunks\[root-of-the-server]__1a55u95._.js:38:414)
+    at async u (D:\memora\.next\server\chunks\[root-of-the-server]__1a55u95._.js:38:1847)
+    at async s (D:\memora\.next\server\chunks\[root-of-the-server]__1bb9v9g._.js:1:397)
+    at async d (D:\memora\.next\server\chunks\[root-of-the-server]__1bb9v9g._.js:1:4962)
+    at async l (D:\memora\.next\server\chunks\[root-of-the-server]__1bb9v9g._.js:1:6003)
+    at async Module.E [as handler] (D:\memora\.next\server\chunks\[root-of-the-server]__1bb9v9g._.js:1:7110)
+Vector leg failed: Error: Embedding provider (text-embedding-3-small) failed: Incorrect API key provided: your_ope***_key. You can find your API key at https://platform.openai.com/account/api-keys.
+    at Object.s [as embed] (D:\memora\.next\server\chunks\_079e4e1._.js:68:3022)
+    at async (D:\memora\.next\server\chunks\[root-of-the-server]__1a55u95._.js:38:547)
+    at async s (D:\memora\.next\server\chunks\[root-of-the-server]__1a55u95._.js:38:414)
+    at async u (D:\memora\.next\server\chunks\[root-of-the-server]__1a55u95._.js:38:1847)
+    at async m (D:\memora\.next\server\chunks\_1mz9br7._.js:1:1467)
+    at async d (D:\memora\.next\server\chunks\_1mz9br7._.js:4:3923)
+    at async l (D:\memora\.next\server\chunks\_1mz9br7._.js:4:4964)
+    at async Module.x [as handler] (D:\memora\.next\server\chunks\_1mz9br7._.js:4:6071)
+Chat stream error: Error [AI_APICallError]: Incorrect API key provided: your_ope***_key. You can find your API key at https://platform.openai.com/account/api-keys.
+    at <unknown> (D:\memora\.next\server\chunks\_079e4e1._.js:16:21430)
+    at async aE (D:\memora\.next\server\chunks\_079e4e1._.js:16:13794)
+    at async aT (D:\memora\.next\server\chunks\_079e4e1._.js:16:13080)
+    at async e.doStream (D:\memora\.next\server\chunks\_079e4e1._.js:26:88687)
+    at async execute (D:\memora\.next\server\chunks\_079e4e1._.js:53:19285)
+    at async aq (D:\memora\.next\server\chunks\_079e4e1._.js:48:89926)
+    at async executeLanguageModelCall (D:\memora\.next\server\chunks\_079e4e1._.js:48:92463)
+    at async op (D:\memora\.next\server\chunks\_079e4e1._.js:53:19254)
+    at async aj (D:\memora\.next\server\chunks\_079e4e1._.js:16:14623)
+    at async W (D:\memora\.next\server\chunks\_079e4e1._.js:61:12904)
+    at async (D:\memora\.next\server\chunks\_079e4e1._.js:61:21246) {
+  cause: undefined,
+  url: 'https://api.openai.com/v1/responses',
+  requestBodyValues: {
+    model: 'gpt-4o',
+    input: [ [Object], [Object] ],
+    temperature: undefined,
+    top_p: undefined,
+    max_output_tokens: undefined,
+    conversation: undefined,
+    max_tool_calls: undefined,
+    metadata: undefined,
+    parallel_tool_calls: undefined,
+    previous_response_id: undefined,
+    store: undefined,
+    user: undefined,
+    instructions: undefined,
+    service_tier: undefined,
+    include: undefined,
+    prompt_cache_key: undefined,
+    prompt_cache_options: undefined,
+    prompt_cache_retention: undefined,
+    safety_identifier: undefined,
+    top_logprobs: undefined,
+    truncation: undefined,
+    tools: undefined,
+    tool_choice: undefined,
+    stream: true
+  },
+  statusCode: 401,
+  responseHeaders: {
+    'access-control-expose-headers': 'X-Request-ID, Server-Timing-Total, X-OpenAI-Inference-Capacity-Reason, CF-Ray, CF-Ray',
+    'alt-svc': 'h3=":443"; ma=86400',
+    'cf-cache-status': 'DYNAMIC',
+    'cf-ray': 'a668dd20499be14a-MAA',
+    connection: 'keep-alive',
+    'content-length': '244',
+    'content-type': 'application/json',
+    date: 'Tue, 08 Dec 2026 04:00:34 GMT',
+    'openai-processing-ms': '748',
+    'openai-version': '2020-10-01',
+    server: 'cloudflare',
+    'set-cookie': '_cfuvid=0.6BoRsN4gBABTumL4IKVYfzBRyN92VNhhZGjWV8EZ0-1796702433.328663-1.0.1.1-NfBPEl7JF0WEeCdbLfl0uN.fbr0pnxXRyzWnmKp1Fbc; HttpOnly; SameSite=None; Secure; Path=/; Domain=api.openai.com',
+    'strict-transport-security': 'max-age=31536000; includeSubDomains; preload',
+    'www-authenticate': 'Bearer realm="OpenAI API"',
+    'x-content-type-options': 'nosniff',
+    'x-request-id': 'req_b34f4b281b45484e8bdc35c68b582fce'
+  },
+  responseBody: '{\n' +
+    '  "error": {\n' +
+    '    "code": "invalid_api_key",\n' +
+    '    "message": "Incorrect API key provided: your_ope***_key. You can find your API key at https://platform.openai.com/account/api-keys.",\n' +
+    '    "param": null,\n' +
+    '    "type": "invalid_request_error"\n' +
+    '  }\n' +
+    '}',
+  isRetryable: false,
+  data: {
+    error: {
+      message: 'Incorrect API key provided: your_ope***_key. You can find your API key at https://platform.openai.com/account/api-keys.',
+      type: 'invalid_request_error',
+      param: null,
+      code: 'invalid_api_key'
+    }
+  }
+}
+Error [AI_APICallError]: Incorrect API key provided: your_ope***_key. You can find your API key at https://platform.openai.com/account/api-keys.
+    at <unknown> (D:\memora\.next\server\chunks\_079e4e1._.js:16:21430)
+    at async aE (D:\memora\.next\server\chunks\_079e4e1._.js:16:13794)
+    at async aT (D:\memora\.next\server\chunks\_079e4e1._.js:16:13080)
+    at async e.doStream (D:\memora\.next\server\chunks\_079e4e1._.js:26:88687)
+    at async execute (D:\memora\.next\server\chunks\_079e4e1._.js:53:19285)
+    at async aq (D:\memora\.next\server\chunks\_079e4e1._.js:48:89926)
+    at async executeLanguageModelCall (D:\memora\.next\server\chunks\_079e4e1._.js:48:92463)
+    at async op (D:\memora\.next\server\chunks\_079e4e1._.js:53:19254)
+    at async aj (D:\memora\.next\server\chunks\_079e4e1._.js:16:14623)
+    at async W (D:\memora\.next\server\chunks\_079e4e1._.js:61:12904)
+    at async (D:\memora\.next\server\chunks\_079e4e1._.js:61:21246) {
+  cause: undefined,
+  url: 'https://api.openai.com/v1/responses',
+  requestBodyValues: {
+    model: 'gpt-4o',
+    input: [ [Object], [Object] ],
+    temperature: undefined,
+    top_p: undefined,
+    max_output_tokens: undefined,
+    conversation: undefined,
+    max_tool_calls: undefined,
+    metadata: undefined,
+    parallel_tool_calls: undefined,
+    previous_response_id: undefined,
+    store: undefined,
+    user: undefined,
+    instructions: undefined,
+    service_tier: undefined,
+    include: undefined,
+    prompt_cache_key: undefined,
+    prompt_cache_options: undefined,
+    prompt_cache_retention: undefined,
+    safety_identifier: undefined,
+    top_logprobs: undefined,
+    truncation: undefined,
+    tools: undefined,
+    tool_choice: undefined,
+    stream: true
+  },
+  statusCode: 401,
+  responseHeaders: {
+    'access-control-expose-headers': 'X-Request-ID, Server-Timing-Total, X-OpenAI-Inference-Capacity-Reason, CF-Ray, CF-Ray',
+    'alt-svc': 'h3=":443"; ma=86400',
+    'cf-cache-status': 'DYNAMIC',
+    'cf-ray': 'a668dd20499be14a-MAA',
+    connection: 'keep-alive',
+    'content-length': '244',
+    'content-type': 'application/json',
+    date: 'Tue, 08 Dec 2026 04:00:34 GMT',
+    'openai-processing-ms': '748',
+    'openai-version': '2020-10-01',
+    server: 'cloudflare',
+    'set-cookie': '_cfuvid=0.6BoRsN4gBABTumL4IKVYfzBRyN92VNhhZGjWV8EZ0-1796702433.328663-1.0.1.1-NfBPEl7JF0WEeCdbLfl0uN.fbr0pnxXRyzWnmKp1Fbc; HttpOnly; SameSite=None; Secure; Path=/; Domain=api.openai.com',
+    'strict-transport-security': 'max-age=31536000; includeSubDomains; preload',
+    'www-authenticate': 'Bearer realm="OpenAI API"',
+    'x-content-type-options': 'nosniff',
+    'x-request-id': 'req_b34f4b281b45484e8bdc35c68b582fce'
+  },
+  responseBody: '{\n' +
+    '  "error": {\n' +
+    '    "code": "invalid_api_key",\n' +
+    '    "message": "Incorrect API key provided: your_ope***_key. You can find your API key at https://platform.openai.com/account/api-keys.",\n' +
+    '    "param": null,\n' +
+    '    "type": "invalid_request_error"\n' +
+    '  }\n' +
+    '}',
+  isRetryable: false,
+  data: {
+    error: {
+      message: 'Incorrect API key provided: your_ope***_key. You can find your API key at https://platform.openai.com/account/api-keys.',
+      type: 'invalid_request_error',
+      param: null,
+      code: 'invalid_api_key'
+    }
+  }
+}

@@ -1,0 +1,294 @@
+// MEMORA — Prisma schema
+//
+// Embeddings are stored in a native DOUBLE PRECISION[] column so the schema works on any
+// PostgreSQL server. When the pgvector extension is installed, the app creates an HNSW
+// expression index over that column (see src/lib/db/vector-engine.ts) and similarity search
+// runs inside the database. Without pgvector the app falls back to an exact in-process search.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id                 String              @id @default(cuid())
+  name               String?
+  email              String              @unique
+  passwordHash       String? // null until an invited member activates their account
+  image              String?
+  role               Role                @default(MEMBER)
+  requestedRole      Role? // role requested by user, pending admin approval
+  roleApproved       Boolean             @default(true) // false if waiting for admin approval
+  department         Department          @default(GENERAL)
+  orgId              String?
+  org                Organization?       @relation(fields: [orgId], references: [id])
+  sessionVersion     Int                 @default(0) // bumped on password change: invalidates existing sessions
+  inviteTokenHash    String?             @unique // sha-256 of the invitation token while the invite is pending
+  inviteExpiresAt    DateTime?
+  invitedById        String?
+  documents          Document[]
+  conversations      Conversation[]
+  activities         Activity[]
+  teams              TeamMember[]
+  managedTeams       Team[]              @relation("TeamManager")
+  teamJoinRequests   TeamJoinRequest[]
+  createdWorkspaces  Organization[]      @relation("WorkspaceCreator")
+  passwordResetToken PasswordResetToken?
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+
+  @@index([orgId])
+}
+
+model Organization {
+  id                         String     @id @default(cuid())
+  name                       String
+  slug                       String     @unique
+  emailDomain                String     @unique // email domain (e.g., "company.com") - only users with @company.com can join, one domain per org
+  chunkSize                  Int        @default(1000) // max characters per chunk
+  chunkOverlap               Int        @default(150) // overlapping characters carried into the next chunk
+  autoApprove                Boolean    @default(true) // auto-approve member uploads that pass the content scan
+  resendApiKeyEncrypted      String? // AES-256-GCM encrypted per-workspace Resend sending key
+  resendFromEmail            String? // verified sender address for workspace email
+  gmailSmtpEmail             String? // Gmail account used as this workspace's SMTP sender
+  gmailSmtpPasswordEncrypted String? // Google App Password encrypted with AES-256-GCM
+  createdById                String?
+  createdBy                  User?      @relation("WorkspaceCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  members                    User[]
+  documents                  Document[]
+  teams                      Team[]
+  createdAt                  DateTime   @default(now())
+
+  @@index([createdById])
+}
+
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([expiresAt])
+}
+
+model Document {
+  id                    String         @id @default(cuid())
+  title                 String
+  fileHash              String // SHA-256 of the file bytes (or of the pasted text)
+  fileName              String?
+  mimeType              String?
+  fileSize              Int?
+  pageCount             Int?
+  wordCount             Int?
+  content               String // full extracted text
+  sourceType            SourceType
+  sourceUrl             String?
+  tags                  String[]
+  department            Department     @default(GENERAL)
+  sharedWithDepartments Department[]   @default([])
+  status                DocumentStatus @default(PENDING_APPROVAL)
+  rejectionReason       String?
+  reviewedById          String? // admin who approved / rejected
+  autoValidationMeta    Json? // qualityScore, warnings, sensitiveDataDetected, ...
+  embeddingModel        String? // model id used for the chunks; null = not embedded with the active model yet
+  uploadedBy            User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
+  userId                String?
+  orgId                 String
+  org                   Organization   @relation(fields: [orgId], references: [id])
+  chunks                Chunk[]
+  teams                 DocumentTeam[] // teams that have access to this document
+  createdAt             DateTime       @default(now())
+  updatedAt             DateTime       @updatedAt
+
+  @@unique([orgId, fileHash])
+  @@index([orgId, status, department])
+  @@index([orgId, createdAt])
+}
+
+model Chunk {
+  id         String                   @id @default(cuid())
+  content    String
+  chunkIndex Int
+  embedding  Float[] // exactly 1536 floats (enforced by check constraint); indexed by pgvector as (embedding::vector(1536)) when available
+  tsv        Unsupported("tsvector")? // maintained by trigger, used for keyword search
+  documentId String
+  document   Document                 @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  metadata   Json? // page range, section heading, source file
+  createdAt  DateTime                 @default(now())
+
+  @@index([documentId])
+  @@index([tsv], type: Gin)
+}
+
+model Conversation {
+  id        String    @id @default(cuid())
+  title     String
+  user      User      @relation(fields: [userId], references: [id])
+  userId    String
+  messages  Message[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([userId, updatedAt])
+}
+
+model Message {
+  id             String       @id @default(cuid())
+  role           MessageRole
+  content        String
+  parts          Json? // UI message parts (text) for round-tripping to the model
+  sources        Json? // citation objects: { chunkId, documentId, documentTitle, score, ... }
+  metadata       Json? // answer mode, model, latency, retrieval stats
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  conversationId String
+  createdAt      DateTime     @default(now())
+
+  @@index([conversationId, createdAt])
+}
+
+model Activity {
+  id        String       @id @default(cuid())
+  type      ActivityType
+  details   Json?
+  orgId     String? // denormalised so analytics can query by organisation without joins
+  user      User         @relation(fields: [userId], references: [id])
+  userId    String
+  createdAt DateTime     @default(now())
+
+  @@index([orgId, createdAt])
+  @@index([userId])
+}
+
+enum Role {
+  ADMIN
+  MANAGER
+  MEMBER
+  VIEWER
+}
+
+enum Department {
+  GENERAL
+  ENGINEERING
+  HR
+  FINANCE
+  OPERATIONS
+  SALES
+  LEGAL
+}
+
+enum DocumentStatus {
+  PENDING_APPROVAL
+  APPROVED
+  REJECTED
+}
+
+enum TeamStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum TeamJoinStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum SourceType {
+  DOCUMENT
+  EMAIL
+  CHAT
+  MEETING_NOTES
+  MANUAL_ENTRY
+}
+
+enum MessageRole {
+  USER
+  ASSISTANT
+  SYSTEM
+}
+
+enum ActivityType {
+  DOCUMENT_UPLOADED
+  DOCUMENT_APPROVED
+  DOCUMENT_REJECTED
+  QUESTION_ASKED
+  MEMBER_INVITED
+  KNOWLEDGE_UPDATED
+  MEMBER_UPDATED
+  MEMBER_REMOVED
+  SETTINGS_UPDATED
+  DOCUMENT_REINDEXED
+  ROLE_REQUESTED
+  ROLE_APPROVED
+  ROLE_REJECTED
+}
+
+model Team {
+  id           String            @id @default(cuid())
+  name         String
+  projectName  String            @default("")
+  description  String?
+  department   Department        @default(GENERAL)
+  status       TeamStatus        @default(APPROVED)
+  managerId    String?
+  manager      User?             @relation("TeamManager", fields: [managerId], references: [id], onDelete: SetNull)
+  orgId        String
+  org          Organization      @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  members      TeamMember[]
+  documents    DocumentTeam[]
+  joinRequests TeamJoinRequest[]
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+
+  @@unique([orgId, name])
+  @@index([orgId])
+  @@index([managerId])
+}
+
+model TeamJoinRequest {
+  id         String         @id @default(cuid())
+  userId     String
+  user       User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  teamId     String
+  team       Team           @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  status     TeamJoinStatus @default(PENDING)
+  createdAt  DateTime       @default(now())
+  reviewedAt DateTime?
+
+  @@unique([userId, teamId])
+  @@index([teamId, status, createdAt])
+}
+
+model TeamMember {
+  id       String   @id @default(cuid())
+  userId   String
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  teamId   String
+  team     Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  joinedAt DateTime @default(now())
+
+  @@unique([userId, teamId])
+  @@index([userId])
+  @@index([teamId])
+}
+
+model DocumentTeam {
+  id         String   @id @default(cuid())
+  documentId String
+  document   Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  teamId     String
+  team       Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  sharedAt   DateTime @default(now())
+
+  @@unique([documentId, teamId])
+  @@unique([documentId])
+  @@index([documentId])
+  @@index([teamId])
+}

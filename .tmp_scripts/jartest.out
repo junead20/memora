@@ -1,0 +1,6 @@
+  GET /api/auth/csrf -> 200, setCookies: 2
+jar after csrf: [ 'authjs.csrf-token', 'authjs.callback-url' ]
+  POST /api/auth/callback/credentials -> 302, setCookies: 0
+jar after callback: [ 'authjs.csrf-token', 'authjs.callback-url' ]
+  GET /api/auth/session -> 200, setCookies: 0
+session: null

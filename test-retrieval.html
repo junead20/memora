@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MEMORA Retrieval Debugger</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+            background: #0a0a0a;
+            color: #e5e5e5;
+            padding: 32px;
+            line-height: 1.6;
+        }
+        .container { max-width: 1200px; margin: 0 auto; }
+        h1 { font-size: 24px; font-weight: 600; margin-bottom: 24px; color: #fff; }
+        .search-box {
+            background: #1a1a1a;
+            border: 1px solid #2a2a2a;
+            border-radius: 8px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+        input, button {
+            font-family: inherit;
+            font-size: 14px;
+        }
+        input {
+            width: 100%;
+            background: #0a0a0a;
+            border: 1px solid #2a2a2a;
+            border-radius: 6px;
+            padding: 12px 16px;
+            color: #e5e5e5;
+            margin-bottom: 16px;
+        }
+        input:focus {
+            outline: none;
+            border-color: #3a3a3a;
+        }
+        button {
+            background: #2563eb;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            padding: 10px 20px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        button:hover { background: #1d4ed8; }
+        button:disabled {
+            background: #374151;
+            cursor: not-allowed;
+        }
+        .results {
+            background: #1a1a1a;
+            border: 1px solid #2a2a2a;
+            border-radius: 8px;
+            padding: 24px;
+        }
+        .meta {
+            font-size: 13px;
+            color: #9ca3af;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #2a2a2a;
+        }
+        .chunk {
+            background: #0a0a0a;
+            border: 1px solid #2a2a2a;
+            border-radius: 6px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+        .chunk-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 12px;
+            gap: 16px;
+        }
+        .chunk-title {
+            font-weight: 600;
+            color: #fff;
+            font-size: 14px;
+        }
+        .chunk-score {
+            font-family: 'SF Mono', Monaco, monospace;
+            font-size: 12px;
+            background: #1f2937;
+            padding: 4px 8px;
+            border-radius: 4px;
+            white-space: nowrap;
+        }
+        .chunk-meta {
+            font-size: 12px;
+            color: #6b7280;
+            margin-bottom: 12px;
+        }
+        .chunk-meta span { margin-right: 16px; }
+        .chunk-content {
+            font-size: 13px;
+            color: #d1d5db;
+            line-height: 1.6;
+        }
+        .error {
+            background: #7f1d1d;
+            color: #fecaca;
+            padding: 16px;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        .match-type {
+            display: inline-block;
+            font-size: 11px;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .match-type.hybrid { background: #065f46; color: #6ee7b7; }
+        .match-type.vector { background: #1e3a8a; color: #93c5fd; }
+        .match-type.keyword { background: #7c2d12; color: #fdba74; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 MEMORA Retrieval Debugger</h1>
+        
+        <div class="search-box">
+            <input 
+                type="text" 
+                id="queryInput" 
+                placeholder="Enter your question (e.g., 'What branches are available?')"
+                autocomplete="off"
+            />
+            <button onclick="testRetrieval()" id="testBtn">Test Retrieval</button>
+        </div>
+
+        <div id="results"></div>
+    </div>
+
+    <script>
+        async function testRetrieval() {
+            const query = document.getElementById('queryInput').value.trim();
+            const resultsDiv = document.getElementById('results');
+            const btn = document.getElementById('testBtn');
+
+            if (!query) {
+                alert('Please enter a query');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = 'Testing...';
+            resultsDiv.innerHTML = '';
+
+            try {
+                const response = await fetch('/api/debug/retrieval', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query, limit: 10 }),
+                    credentials: 'include'
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.message || `HTTP ${response.status}`);
+                }
+
+                const data = await response.json();
+                displayResults(data);
+            } catch (error) {
+                resultsDiv.innerHTML = `<div class="error">Error: ${error.message}</div>`;
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Test Retrieval';
+            }
+        }
+
+        function displayResults(data) {
+            const resultsDiv = document.getElementById('results');
+            
+            let html = '<div class="results">';
+            html += `<div class="meta">`;
+            html += `Query: <strong>${data.query}</strong><br>`;
+            html += `Retrieved: <strong>${data.citationsFound} chunks</strong> in ${data.retrievalMs}ms`;
+            html += `</div>`;
+
+            if (data.citations.length === 0) {
+                html += '<p style="color: #9ca3af;">No chunks retrieved. This means the vector/keyword search found no relevant documents.</p>';
+            } else {
+                data.citations.forEach((c, i) => {
+                    const matchClass = c.matchType || 'vector';
+                    html += `<div class="chunk">`;
+                    html += `<div class="chunk-header">`;
+                    html += `<div class="chunk-title">[${i + 1}] ${c.documentTitle}</div>`;
+                    html += `<div class="chunk-score">similarity: ${c.similarity.toFixed(3)} <span class="match-type ${matchClass}">${matchClass}</span></div>`;
+                    html += `</div>`;
+                    html += `<div class="chunk-meta">`;
+                    html += `<span>Author: ${c.authorName}</span>`;
+                    html += `<span>Dept: ${c.department}</span>`;
+                    if (c.page) html += `<span>Page: ${c.page}</span>`;
+                    if (c.heading) html += `<span>Section: ${c.heading}</span>`;
+                    html += `</div>`;
+                    html += `<div class="chunk-content">${c.contentPreview}</div>`;
+                    html += `</div>`;
+                });
+            }
+
+            html += '</div>';
+            resultsDiv.innerHTML = html;
+        }
+
+        // Allow Enter key to trigger search
+        document.getElementById('queryInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') testRetrieval();
+        });
+    </script>
+</body>
+</html>

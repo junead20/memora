@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  serverExternalPackages: ["pg", "@prisma/adapter-pg", "pdf.js-extract", "mammoth", "nodemailer"],
   devIndicators: {
     position: 'bottom-right', // Move the indicator to bottom-right (less intrusive)
   },

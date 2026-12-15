@@ -32,6 +32,8 @@ const eslintConfig = defineConfig([
     ".tmp_scripts/**",
     ".tmp_paper/**",
     "test-*.mjs",
+    "check-orgs.js",
+    "fix-first-user-admin.js",
   ]),
 ]);
 

@@ -104,7 +104,7 @@ export default function Home() {
                 Built for accountability
               </h2>
               <p style={{ fontSize: "16px", lineHeight: "1.6", color: "var(--text-secondary)" }}>
-                Every document, chunk, and answer respects your organization's roles, departments, and audit requirements.
+                Every document, chunk, and answer respects your organization&apos;s roles, departments, and audit requirements.
               </p>
             </div>
 

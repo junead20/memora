@@ -42,16 +42,19 @@ export async function GET(req: Request) {
   });
 
   return NextResponse.json({
-    notifications: activities.map((activity) => ({
-      id: activity.id,
-      type: activity.type,
-      documentId: (activity.details as any)?.documentId,
-      documentTitle: (activity.details as any)?.documentTitle,
-      department: (activity.details as any)?.department,
-      status: (activity.details as any)?.status,
-      uploader: activity.user,
-      createdAt: activity.createdAt.toISOString(),
-    })),
+    notifications: activities.map((activity) => {
+      const details = (activity.details ?? {}) as Record<string, unknown>;
+      return {
+        id: activity.id,
+        type: activity.type,
+        documentId: details.documentId as string | undefined,
+        documentTitle: details.documentTitle as string | undefined,
+        department: details.department as string | undefined,
+        status: details.status as string | undefined,
+        uploader: activity.user,
+        createdAt: activity.createdAt.toISOString(),
+      };
+    }),
     total: activities.length,
   });
 }

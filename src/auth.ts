@@ -13,6 +13,15 @@ import bcrypt from "bcryptjs";
 import { z } from "zod";
 import type { Role, Department } from "./generated/prisma/enums";
 
+interface AuthUserClaims {
+  role: Role;
+  department: Department;
+  orgId: string | null;
+  sessionVersion: number;
+  roleApproved: boolean;
+  requestedRole: Role | null;
+}
+
 export const { handlers, signIn, signOut, auth } = NextAuth({
   ...authConfig,
   session: { strategy: "jwt" },
@@ -71,13 +80,14 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     async jwt({ token, user }) {
       if (user) {
         // Sign-in: embed the fresh claims.
+        const claims = user as unknown as AuthUserClaims;
         token.id = user.id;
-        token.role = (user as any).role;
-        token.department = (user as any).department;
-        token.orgId = (user as any).orgId ?? null;
-        token.sessionVersion = (user as any).sessionVersion ?? 0;
-        token.roleApproved = (user as any).roleApproved ?? true;
-        token.requestedRole = (user as any).requestedRole ?? null;
+        token.role = claims.role;
+        token.department = claims.department;
+        token.orgId = claims.orgId ?? null;
+        token.sessionVersion = claims.sessionVersion ?? 0;
+        token.roleApproved = claims.roleApproved ?? true;
+        token.requestedRole = claims.requestedRole ?? null;
         return token;
       }
 
@@ -112,8 +122,9 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         session.user.role = token.role as Role;
         session.user.department = token.department as Department;
         session.user.orgId = (token.orgId as string | null) ?? null;
-        (session.user as any).roleApproved = token.roleApproved;
-        (session.user as any).requestedRole = token.requestedRole;
+        const sessionUser = session.user as unknown as AuthUserClaims;
+        sessionUser.roleApproved = Boolean(token.roleApproved);
+        sessionUser.requestedRole = (token.requestedRole as Role | null) ?? null;
       }
       return session;
     },

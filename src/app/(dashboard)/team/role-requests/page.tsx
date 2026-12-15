@@ -236,7 +236,7 @@ export default function RoleRequestsPage() {
         {showRejectModal && (
           <div>
             <p className="text-secondary" style={{ marginBottom: "var(--space-4)" }}>
-              Rejecting {showRejectModal.name || showRejectModal.email}'s request for {showRejectModal.requestedRole} role.
+              Rejecting {showRejectModal.name || showRejectModal.email}&apos;s request for {showRejectModal.requestedRole} role.
               They will keep their current {showRejectModal.role} role.
             </p>
 

@@ -419,7 +419,7 @@ export default function SettingsPage() {
               Create an <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noreferrer" style={{ color: "var(--accent-primary)" }}>Google App Password</a> for the Gmail account above. 2-Step Verification must be on. Enter that App Password, not the Gmail sign-in password. The website checks the SMTP login before saving.
             </p>
             <p className="text-secondary" style={{ fontSize: "11px" }}>
-              The server also needs EMAIL_CREDENTIALS_ENCRYPTION_KEY set before an admin can save credentials. Generate one with <code>node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"</code> and keep it stable.
+              The server also needs EMAIL_CREDENTIALS_ENCRYPTION_KEY set before an admin can save credentials. Generate one with <code>{"node -e \"console.log(require('crypto').randomBytes(32).toString('base64'))\""}</code> and keep it stable.
             </p>
             <div className="flex gap-2 items-center">
               <Button type="submit" className="btn-primary btn-sm" isLoading={savingEmailSettings} style={{ justifyContent: "center" }}>

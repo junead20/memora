@@ -1,6 +1,7 @@
 // Role request management - admin can approve/reject manager role requests
 import { NextResponse } from "next/server";
 import { requireOrgUser, jsonError } from "@/lib/api";
+import { Role } from "@/generated/prisma/enums";
 import prisma from "@/lib/prisma";
 
 // GET - List pending role requests
@@ -77,7 +78,7 @@ export async function POST(req: Request) {
       prisma.user.update({
         where: { id: userId },
         data: {
-          role: targetUser.requestedRole as any,
+          role: targetUser.requestedRole as Role,
           requestedRole: null,
           roleApproved: true,
         },

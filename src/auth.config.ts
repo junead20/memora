@@ -8,9 +8,8 @@ export const authConfig = {
     signIn: "/login",
     newUser: "/register",
   },
-  // Required for self-hosted production deployments (Vercel sets this implicitly).
-  // We only trust the host when AUTH_URL pins the expected base URL.
-  trustHost: Boolean(process.env.AUTH_URL),
+  // Required for self-hosted and reverse-proxied deployments (Vercel + Render).
+  trustHost: true,
   callbacks: {
     // Optimistic route guard running in the proxy. Real authorization still happens
     // per-request: the JWT callback re-reads role/org from the database and every

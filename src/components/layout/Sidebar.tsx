@@ -133,7 +133,7 @@ export const Sidebar = ({ isOpen, setIsOpen }: SidebarProps) => {
                   {userDepartment}
                 </span>
               )}
-              {(session.user as any).roleApproved === false && (
+              {(user as MemoraSessionUser & { roleApproved?: boolean })?.roleApproved === false && (
                 <span className="badge badge-warning" style={{ fontSize: "9px" }} title="Manager role pending approval">
                   Pending
                 </span>

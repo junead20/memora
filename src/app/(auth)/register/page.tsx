@@ -56,17 +56,26 @@ function RegisterPageContent() {
   useEffect(() => {
     if (registrationMode === "workspace" || inviteToken) return;
     const domain = email.trim().toLowerCase().split("@")[1];
-    if (!domain || !domain.includes(".")) {
-      setAvailableTeams([]);
-      setWorkspaceFound(false);
-      setSelectedTeamId("");
-      setProjectNameInput("");
-      setTeamLookupMessage("");
-      setIsLoadingTeams(false);
-      return;
-    }
     let cancelled = false;
-    setIsLoadingTeams(true);
+
+    if (!domain || !domain.includes(".")) {
+      queueMicrotask(() => {
+        if (cancelled) return;
+        setAvailableTeams([]);
+        setWorkspaceFound(false);
+        setSelectedTeamId("");
+        setProjectNameInput("");
+        setTeamLookupMessage("");
+        setIsLoadingTeams(false);
+      });
+      return () => {
+        cancelled = true;
+      };
+    }
+
+    queueMicrotask(() => {
+      if (!cancelled) setIsLoadingTeams(true);
+    });
     fetch(`/api/workspaces/teams?domain=${encodeURIComponent(domain)}`)
       .then(async (res) => {
         const data = await res.json();

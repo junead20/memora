@@ -6,13 +6,22 @@ declare global {
 }
 
 function createPrismaClient() {
+  const connectionString = process.env.DATABASE_URL ?? "";
+  const requiresSsl =
+    connectionString.includes("sslmode=require") ||
+    connectionString.includes(".render.com") ||
+    connectionString.includes("neon.tech") ||
+    connectionString.includes("supabase.co");
+
   const adapter = new PrismaPg({
-    connectionString: process.env.DATABASE_URL,
+    connectionString,
+    max: process.env.VERCEL ? 5 : 10,
+    ...(requiresSsl ? { ssl: { rejectUnauthorized: false } } : {}),
   });
 
   return new PrismaClient({
     adapter,
-    log: process.env.NODE_ENV === "development" ? ["error"] : ["error"],
+    log: ["error"],
   });
 }
 

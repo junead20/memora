@@ -9,7 +9,7 @@ import { after } from "next/server";
 import { z } from "zod";
 import { createUIMessageStream, createUIMessageStreamResponse, streamText } from "ai";
 import { requireOrgUser, jsonError } from "@/lib/api";
-import { retrieveContext, formatContext, composeExtractiveAnswer } from "@/lib/ai/rag";
+import { retrieveContext, formatContext, composeExtractiveAnswer, isGroundedAnswer } from "@/lib/ai/rag";
 import { openai } from "@/lib/ai/provider";
 import { CHAT_MODEL, SYSTEM_PROMPT, isAiConfigured } from "@/lib/ai/config";
 import { rateLimit } from "@/lib/rate-limit";
@@ -173,7 +173,7 @@ export async function POST(req: Request) {
     return createUIMessageStreamResponse({ stream });
   }
 
-  // ── Online: GPT-4o synthesis over the retrieved context (with extractive fallback) ──
+  // ── Online: synthesize over retrieved context, then verify before delivery ──
   // Prior assistant messages may contain unsupported claims; only the current
   // question and retrieved document excerpts are input to answer generation.
   const modelMessages = [{ role: "user" as const, content: query }];
@@ -185,24 +185,19 @@ export async function POST(req: Request) {
     execute: async ({ writer }) => {
       writer.write({ type: "start", messageMetadata: metadata });
 
-      let textStarted = false;
       let providerFailed = false;
       try {
         const result = streamText({
           model: openai(CHAT_MODEL),
           system: `${SYSTEM_PROMPT}\n\nORGANIZATION MEMORY CONTEXT:\n${formatContext(citations)}`,
           messages: modelMessages,
+          temperature: 0,
           maxRetries: 1,
         });
 
         for await (const part of result.fullStream) {
           if (part.type === "text-delta") {
-            if (!textStarted) {
-              writer.write({ type: "text-start", id: "answer" });
-              textStarted = true;
-            }
             generated += part.text;
-            writer.write({ type: "text-delta", id: "answer", delta: part.text });
           } else if (part.type === "error") {
             console.error("Chat stream provider error:", part.error);
             providerFailed = true;
@@ -214,10 +209,15 @@ export async function POST(req: Request) {
         providerFailed = true;
       }
 
-      if (textStarted) {
+      if (!providerFailed && isGroundedAnswer(generated, citations)) {
+        const pieces = generated.split(/(\s+)/).filter(Boolean);
+        writer.write({ type: "text-start", id: "answer" });
+        for (let i = 0; i < pieces.length; i += 4) {
+          writer.write({ type: "text-delta", id: "answer", delta: pieces.slice(i, i + 4).join("") });
+        }
         writer.write({ type: "text-end", id: "answer" });
-      } else if (providerFailed || !generated) {
-        // Provider failed before emitting any answer — fall back seamlessly to extractive mode.
+      } else {
+        // Provider failures and unsupported generations fall back to document text.
         finalMode = "extractive";
         generated = await writeExtractive(writer);
       }

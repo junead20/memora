@@ -159,6 +159,42 @@ function scoreTokens(text: string, queryTerms: Set<string>, rawQueryTerms: strin
 }
 
 const NO_ANSWER = "I couldn't find this in the uploaded documents.";
+
+/**
+ * Reject generated answers that do not cite retrieved passages or whose cited
+ * passages do not contain enough of the answer's factual terms. Rejected
+ * generations fall back to verbatim document excerpts in the chat route.
+ */
+export function isGroundedAnswer(answer: string, citations: Citation[]): boolean {
+  const trimmed = answer.trim();
+  if (trimmed === NO_ANSWER) return true;
+  if (!trimmed || citations.length === 0) return false;
+
+  const claims = trimmed
+    .split(/(?<=[.!?])\s+|\n+/)
+    .map((claim) => claim.replace(/^[-*•]\s*/, "").trim())
+    .filter(Boolean);
+  if (claims.length === 0) return false;
+
+  return claims.every((claim) => {
+    const references = [...claim.matchAll(/\[(\d+)\]/g)].map((match) => Number(match[1]) - 1);
+    if (references.length === 0 || references.some((index) => index < 0 || index >= citations.length)) return false;
+
+    const claimText = claim.replace(/\[\d+\]/g, "").replace(/^\s*\d+[.)]\s*/, "");
+    const claimTerms = [...new Set(tokenize(claimText).map(stem).filter((term) => !STOPWORDS.has(term)))];
+    const claimNumbers = [...claimText.matchAll(/\b\d+(?:\.\d+)?%?\b/g)].map((match) => match[0].toLowerCase());
+    if (claimTerms.length === 0 && claimNumbers.length === 0) return false;
+
+    const citedText = references.map((index) => citations[index].content).join(" ");
+    const sourceTerms = new Set(tokenize(citedText).map(stem));
+    const matchingTerms = claimTerms.filter((term) => sourceTerms.has(term)).length;
+    const requiredMatches = claimTerms.length <= 3 ? claimTerms.length : Math.max(2, Math.ceil(claimTerms.length * 0.3));
+    const sourceNumbers = new Set([...citedText.matchAll(/\b\d+(?:\.\d+)?%?\b/g)].map((match) => match[0].toLowerCase()));
+
+    return matchingTerms >= requiredMatches && claimNumbers.every((number) => sourceNumbers.has(number));
+  });
+}
+
 /** Split a multi-sentence prose paragraph into sentences while protecting abbreviations like e.g., Ph.D., B.Tech. */
 function splitIntoUnits(line: string): string[] {
   const trimmed = line.trim();

@@ -39,6 +39,7 @@ export interface IngestionInput {
   userId: string;
   orgId: string;
   teamId?: string;
+  teamIds?: string[];
   sourceUrl?: string;
   tags?: string[];
 }
@@ -131,6 +132,7 @@ export async function processDocument(
 
   // 7. Persist atomically
   report("indexing", "Storing chunks and vectors…");
+  const documentTeamIds = input.teamIds?.length ? input.teamIds : input.teamId ? [input.teamId] : [];
   const document = await prisma.$transaction(
     async (tx) => {
       const doc = await tx.document.create({
@@ -154,7 +156,15 @@ export async function processDocument(
           wordCount: validation.wordCount,
           userId: input.userId,
           orgId: input.orgId,
-          ...(input.teamId ? { teams: { create: { team: { connect: { id: input.teamId } } } } } : {}),
+          ...(documentTeamIds.length
+            ? {
+                teams: {
+                  create: documentTeamIds.map((teamId) => ({
+                    team: { connect: { id: teamId } },
+                  })),
+                },
+              }
+            : {}),
         },
       });
 

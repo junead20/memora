@@ -26,6 +26,7 @@ const metaSchema = z.object({
   department: z.enum(["GENERAL", "ENGINEERING", "HR", "FINANCE", "OPERATIONS", "SALES", "LEGAL"]),
   sharedWith: z.enum(["ALL", "GENERAL", "ENGINEERING", "HR", "FINANCE", "OPERATIONS", "SALES", "LEGAL"]).optional(),
   teamId: z.string().optional(),
+  teamIds: z.array(z.string()).max(100).optional(),
   tags: z.string().max(MAX_TAGS * (MAX_TAG_LENGTH + 2)).optional(),
   sourceUrl: z.string().url().max(500).optional(),
 });
@@ -63,12 +64,22 @@ export async function POST(req: Request) {
 
   const file = form.get("file");
   const pastedText = form.get("text");
+  const rawTeamIds = form.get("teamIds");
+  let submittedTeamIds: unknown;
+  if (rawTeamIds) {
+    try {
+      submittedTeamIds = JSON.parse(String(rawTeamIds));
+    } catch {
+      return jsonError("Invalid team selection", 400);
+    }
+  }
   const parsedMeta = metaSchema.safeParse({
     title: form.get("title"),
     sourceType: form.get("sourceType"),
     department: form.get("department"),
     sharedWith: form.get("sharedWith") || undefined,
     teamId: form.get("teamId") || undefined,
+    teamIds: submittedTeamIds,
     tags: form.get("tags") ?? undefined,
     sourceUrl: form.get("sourceUrl") ?? undefined,
   });
@@ -76,10 +87,13 @@ export async function POST(req: Request) {
     return jsonError(parsedMeta.error.issues[0]?.message ?? "Invalid document metadata", 400);
   }
   const meta = parsedMeta.data;
+  const selectedTeamIds = user.role === "ADMIN" ? [...new Set(meta.teamIds ?? [])] : (meta.teamId ? [meta.teamId] : []);
   const sharedWithDepartments = user.role === "ADMIN"
     ? meta.sharedWith === "ALL"
       ? ["GENERAL", "ENGINEERING", "HR", "FINANCE", "OPERATIONS", "SALES", "LEGAL"] as Department[]
-      : [((meta.sharedWith as Department | undefined) ?? meta.department) as Department]
+      : selectedTeamIds.length > 0
+        ? []
+        : [((meta.sharedWith as Department | undefined) ?? meta.department) as Department]
     : [];
   const documentDepartment = user.role === "ADMIN"
     ? (meta.sharedWith === "ALL" ? "GENERAL" : ((meta.sharedWith as Department | undefined) ?? meta.department) as Department)
@@ -88,18 +102,26 @@ export async function POST(req: Request) {
   if (user.role !== "ADMIN" && !meta.teamId) {
     return jsonError("Select one of your approved teams for this document", 400);
   }
-  if (meta.teamId) {
+  if (user.role !== "ADMIN" && meta.teamId) {
     const team = await prisma.team.findFirst({
       where: {
         id: meta.teamId,
         orgId: user.orgId,
         status: "APPROVED",
         department: meta.department as Department,
-        ...(user.role === "ADMIN" ? {} : { members: { some: { userId: user.id } } }),
+        members: { some: { userId: user.id } },
       },
       select: { id: true },
     });
     if (!team) return jsonError("Choose an approved team you belong to and its department", 403);
+  }
+  if (user.role === "ADMIN" && selectedTeamIds.length > 0) {
+    if (meta.sharedWith === "ALL") return jsonError("Choose one department before selecting teams", 400);
+    const matchingTeams = await prisma.team.findMany({
+      where: { id: { in: selectedTeamIds }, orgId: user.orgId, status: "APPROVED", department: documentDepartment as Department },
+      select: { id: true },
+    });
+    if (matchingTeams.length !== selectedTeamIds.length) return jsonError("One or more selected teams are not approved teams in this department", 400);
   }
 
   // Build the buffer + filename from either a file upload or pasted text
@@ -162,7 +184,8 @@ export async function POST(req: Request) {
           uploaderRole: user.role,
           userId: user.id,
           orgId: user.orgId,
-          teamId: meta.teamId,
+          teamId: user.role === "ADMIN" ? undefined : meta.teamId,
+          teamIds: selectedTeamIds,
           tags,
           sourceUrl: meta.sourceUrl,
         },

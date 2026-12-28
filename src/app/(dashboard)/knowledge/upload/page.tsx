@@ -68,6 +68,7 @@ export default function DocumentUploadPage() {
   const [sharedWith, setSharedWith] = useState("ALL");
   const [teams, setTeams] = useState<UploadTeam[]>([]);
   const [teamId, setTeamId] = useState("");
+  const [teamIds, setTeamIds] = useState<string[]>([]);
 
   useEffect(() => {
     fetch("/api/teams").then((res) => res.json()).then((data) => {
@@ -131,6 +132,7 @@ export default function DocumentUploadPage() {
     formData.append("department", department);
     if (isAdmin) formData.append("sharedWith", sharedWith);
     if (teamId) formData.append("teamId", teamId);
+    if (isAdmin) formData.append("teamIds", JSON.stringify(teamIds));
     formData.append("tags", tags);
     if (mode === "file" && file) {
       formData.append("file", file);
@@ -365,13 +367,14 @@ export default function DocumentUploadPage() {
                   style={{ height: "44px" }}
                 />
               </div>}
-              {isAdmin && <div className="flex flex-col gap-1" style={{ gridColumn: "1 / -1" }}>
-                <label style={{ fontSize: "var(--text-xs)", fontWeight: 600, color: "var(--text-secondary)" }}>Share this document with</label>
+              {isAdmin && <div className="flex flex-col gap-3" style={{ gridColumn: "1 / -1" }}>
+                <label style={{ fontSize: "var(--text-xs)", fontWeight: 600, color: "var(--text-secondary)" }}>Department</label>
                 <Select
                   value={sharedWith}
                   onChange={(e) => {
                     setSharedWith(e.target.value);
                     setDepartment(e.target.value === "ALL" ? "GENERAL" : e.target.value);
+                    setTeamIds([]);
                   }}
                   options={[
                     { value: "ALL", label: "All departments" },
@@ -385,7 +388,39 @@ export default function DocumentUploadPage() {
                   ]}
                   style={{ height: "44px" }}
                 />
-                <span style={{ fontSize: "10px", color: "var(--text-muted)" }}>Choose one department or all departments. Workspace admins always have access.</span>
+                {sharedWith !== "ALL" && (() => {
+                  const departmentTeams = teams.filter((team) => team.department === sharedWith);
+                  if (!departmentTeams.length) {
+                    return <span style={{ fontSize: "11px", color: "var(--text-muted)" }}>No approved teams in this department. The document will be available to all members of the department.</span>;
+                  }
+                  return (
+                    <div className="flex flex-col gap-2">
+                      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+                        <label style={{ fontSize: "var(--text-xs)", fontWeight: 600, color: "var(--text-secondary)" }}>Teams in {sharedWith}</label>
+                        <div className="flex gap-2">
+                          <button type="button" className="btn-ghost" style={{ fontSize: 11 }} onClick={() => setTeamIds(departmentTeams.map((team) => team.id))}>Select all</button>
+                          <button type="button" className="btn-ghost" style={{ fontSize: 11 }} onClick={() => setTeamIds([])}>Clear</button>
+                        </div>
+                      </div>
+                      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 8 }}>
+                        {departmentTeams.map((team) => (
+                          <label key={team.id} className="card-interactive" style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 12px", border: "1px solid var(--border-subtle)", borderRadius: "var(--radius-md)", cursor: "pointer" }}>
+                            <input
+                              type="checkbox"
+                              checked={teamIds.includes(team.id)}
+                              onChange={(event) => setTeamIds((current) => event.target.checked ? [...current, team.id] : current.filter((id) => id !== team.id))}
+                            />
+                            <span style={{ fontSize: "var(--text-xs)" }}>{team.projectName || team.name} · {team.name}</span>
+                          </label>
+                        ))}
+                      </div>
+                      <span style={{ fontSize: "10px", color: "var(--text-muted)" }}>
+                        Choose teams to limit access to those teams. With no teams selected, every member of this department can access the document.
+                      </span>
+                    </div>
+                  );
+                })()}
+                {sharedWith === "ALL" && <span style={{ fontSize: "10px", color: "var(--text-muted)" }}>Available to members of every department. Workspace admins always have access.</span>}
               </div>}
             </div>
 

@@ -256,7 +256,7 @@ function RegisterPageContent() {
             </>
           ) : (
             <>
-              <h2 className="heading-4" style={{ fontSize: "var(--text-lg)" }}>{registrationMode === "workspace" ? "Create a workspace" : registrationMode === "create-team" || availableTeams.length === 0 ? "Create a team" : "Join a team"}</h2>
+              <h2 className="heading-4" style={{ fontSize: "var(--text-lg)" }}>{registrationMode === "workspace" ? "Create a workspace" : registrationMode === "team" ? "Join the team" : "Create a team"}</h2>
               <p className="text-secondary" style={{ fontSize: "var(--text-sm)", display: "flex", alignItems: "center", justifyContent: "center", gap: "6px" }}>
                 <Building2 style={{ width: 13, height: 13 }} />
                 {registrationMode === "workspace" ? "Create an organization workspace. You will be its only workspace admin." : registrationMode === "team" && availableTeams.length > 0 ? "Choose a team and department. The team lead who created it will review your request." : "Create a team for your organization. The workspace admin must approve it."}

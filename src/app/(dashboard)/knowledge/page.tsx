@@ -14,7 +14,7 @@ import { useToast } from "@/components/ui/Toast";
 import { useConfirm } from "@/components/ui/Confirm";
 import { useApi } from "@/hooks/useApi";
 import { useSession } from "next-auth/react";
-import { Search, Trash2, Calendar, FileText, RefreshCw, PackagePlus, AlertTriangle, Copy, Check } from "lucide-react";
+import { Search, Trash2, Calendar, FileText, RefreshCw, AlertTriangle, Copy, Check } from "lucide-react";
 import { formatBytes, relativeTime, DEPARTMENT_LABELS, SOURCE_TYPE_LABELS } from "@/lib/utils";
 import type { DocumentListItem } from "@/lib/types";
 
@@ -72,7 +72,6 @@ export default function KnowledgeBasePage() {
 
   const [selectedDoc, setSelectedDoc] = useState<DocumentDetail | null>(null);
   const [loadingDetail, setLoadingDetail] = useState(false);
-  const [loadingSample, setLoadingSample] = useState(false);
   const [copiedContent, setCopiedContent] = useState(false);
 
   const handleSearch = (e: React.FormEvent) => {
@@ -118,21 +117,6 @@ export default function KnowledgeBasePage() {
     }
   };
 
-  const loadSampleDataset = async () => {
-    setLoadingSample(true);
-    try {
-      const res = await fetch("/api/documents/sample", { method: "POST" });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error ?? "Failed to load the sample dataset");
-      toast.success(json.message ?? "Sample dataset loaded");
-      reload();
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Failed to load the sample dataset");
-    } finally {
-      setLoadingSample(false);
-    }
-  };
-
   const documents = data?.documents ?? [];
   const pagination = data?.pagination;
 
@@ -151,12 +135,6 @@ export default function KnowledgeBasePage() {
           </p>
         </div>
         <div className="flex items-center gap-3 flex-wrap">
-          {role !== "VIEWER" && (
-            <Button variant="secondary" onClick={loadSampleDataset} isLoading={loadingSample}>
-              <PackagePlus style={{ width: 16, height: 16 }} />
-              Load sample docs
-            </Button>
-          )}
           <Button onClick={() => (window.location.href = "/knowledge/upload")} className="btn-primary">
             <FileText style={{ width: 16, height: 16 }} />
             Upload document
@@ -230,20 +208,10 @@ export default function KnowledgeBasePage() {
         <EmptyState
           icon={<FileText style={{ width: 48, height: 48 }} />}
           title="No knowledge files found"
-          message="Your organization's memory is empty. Upload SOPs, policy files or notes — or load the bundled sample dataset to explore Memora instantly."
-          action={
-            loadingSample
-              ? undefined
-              : { label: "Load sample dataset", onClick: loadSampleDataset }
-          }
+          message="Your organization's memory is empty. Upload an SOP, policy file or note to get started."
         />
       ) : (
         <>
-          {loadingSample && (
-            <div className="badge badge-secondary" style={{ padding: "var(--space-3)", marginBottom: "var(--space-4)", fontSize: "var(--text-xs)" }}>
-              <PackagePlus style={{ width: 14, height: 14 }} /> Loading sample dataset…
-            </div>
-          )}
           <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))", gap: "var(--space-6)" }}>
             {documents.map((doc) => {
               const staleModel = data?.activeModel && doc.embeddingModel !== data.activeModel;

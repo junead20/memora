@@ -67,6 +67,7 @@ export default function DocumentUploadPage() {
   const [department, setDepartment] = useState(myDepartment);
   const [sharedWith, setSharedWith] = useState("ALL");
   const [teams, setTeams] = useState<UploadTeam[]>([]);
+  const [teamsLoaded, setTeamsLoaded] = useState(false);
   const [teamId, setTeamId] = useState("");
   const [teamIds, setTeamIds] = useState<string[]>([]);
 
@@ -78,7 +79,7 @@ export default function DocumentUploadPage() {
         setTeamId(approved[0].id);
         setDepartment(approved[0].department);
       }
-    }).catch(() => setTeams([]));
+    }).catch(() => setTeams([])).finally(() => setTeamsLoaded(true));
   }, [isAdmin]);
 
   const [isDragging, setIsDragging] = useState(false);
@@ -372,10 +373,14 @@ export default function DocumentUploadPage() {
                 <Select
                   value={sharedWith}
                   onChange={(e) => {
-                    setSharedWith(e.target.value);
-                    setDepartment(e.target.value === "ALL" || e.target.value === "ADMIN_ONLY" ? "GENERAL" : e.target.value);
-                    setTeamIds([]);
+                    const nextSharedWith = e.target.value;
+                    setSharedWith(nextSharedWith);
+                    setDepartment(nextSharedWith === "ALL" || nextSharedWith === "ADMIN_ONLY" ? "GENERAL" : nextSharedWith);
+                    setTeamIds(nextSharedWith === "ALL" || nextSharedWith === "ADMIN_ONLY"
+                      ? []
+                      : teams.filter((team) => team.department === nextSharedWith).map((team) => team.id));
                   }}
+                  disabled={!teamsLoaded}
                   options={[
                     { value: "ADMIN_ONLY", label: "Admin only" },
                     { value: "ALL", label: "All departments" },
@@ -416,7 +421,7 @@ export default function DocumentUploadPage() {
                         ))}
                       </div>
                       <span style={{ fontSize: "10px", color: "var(--text-muted)" }}>
-                        Choose teams to limit access to those teams. With no teams selected, every member of this department can access the document.
+                        Only checked teams can access this document. If no team is checked, only workspace admins can access it.
                       </span>
                     </div>
                   );

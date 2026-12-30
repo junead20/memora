@@ -88,12 +88,18 @@ export async function POST(req: Request) {
   }
   const meta = parsedMeta.data;
   const selectedTeamIds = user.role === "ADMIN" ? [...new Set(meta.teamIds ?? [])] : (meta.teamId ? [meta.teamId] : []);
+  const selectedDepartmentTeams = user.role === "ADMIN" && meta.sharedWith && meta.sharedWith !== "ALL" && meta.sharedWith !== "ADMIN_ONLY"
+    ? await prisma.team.findMany({
+        where: { orgId: user.orgId, status: "APPROVED", department: meta.sharedWith as Department },
+        select: { id: true },
+      })
+    : [];
   const sharedWithDepartments = user.role === "ADMIN"
     ? meta.sharedWith === "ADMIN_ONLY"
       ? []
       : meta.sharedWith === "ALL"
         ? ["GENERAL", "ENGINEERING", "HR", "FINANCE", "OPERATIONS", "SALES", "LEGAL"] as Department[]
-        : selectedTeamIds.length > 0
+        : selectedDepartmentTeams.length > 0
           ? []
           : [((meta.sharedWith as Department | undefined) ?? meta.department) as Department]
     : [];
@@ -119,10 +125,7 @@ export async function POST(req: Request) {
   }
   if (user.role === "ADMIN" && selectedTeamIds.length > 0) {
     if (meta.sharedWith === "ALL" || meta.sharedWith === "ADMIN_ONLY") return jsonError("Choose one department before selecting teams", 400);
-    const matchingTeams = await prisma.team.findMany({
-      where: { id: { in: selectedTeamIds }, orgId: user.orgId, status: "APPROVED", department: documentDepartment as Department },
-      select: { id: true },
-    });
+    const matchingTeams = selectedDepartmentTeams.filter((team) => selectedTeamIds.includes(team.id));
     if (matchingTeams.length !== selectedTeamIds.length) return jsonError("One or more selected teams are not approved teams in this department", 400);
   }
 

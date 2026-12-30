@@ -68,18 +68,26 @@ export default function DocumentUploadPage() {
   const [sharedWith, setSharedWith] = useState("ALL");
   const [teams, setTeams] = useState<UploadTeam[]>([]);
   const [teamsLoaded, setTeamsLoaded] = useState(false);
+  const [teamsLoadError, setTeamsLoadError] = useState("");
   const [teamId, setTeamId] = useState("");
   const [teamIds, setTeamIds] = useState<string[]>([]);
 
   useEffect(() => {
-    fetch("/api/teams").then((res) => res.json()).then((data) => {
+    fetch("/api/teams").then(async (res) => {
+      if (!res.ok) throw new Error(`Team list request failed (${res.status}).`);
+      return res.json();
+    }).then((data) => {
       const approved = (data.teams ?? []).filter((team: UploadTeam & { status: string }) => team.status === "APPROVED");
       setTeams(approved);
+      setTeamsLoadError("");
       if (!isAdmin && approved.length) {
         setTeamId(approved[0].id);
         setDepartment(approved[0].department);
       }
-    }).catch(() => setTeams([])).finally(() => setTeamsLoaded(true));
+    }).catch((err: unknown) => {
+      setTeams([]);
+      setTeamsLoadError(err instanceof Error ? err.message : "Could not load approved teams.");
+    }).finally(() => setTeamsLoaded(true));
   }, [isAdmin]);
 
   const [isDragging, setIsDragging] = useState(false);
@@ -120,6 +128,10 @@ export default function DocumentUploadPage() {
     if (mode === "file" && !file) return;
     if (mode === "paste" && pastedText.trim().length < 15) {
       setError("Pasted text is too short — write at least a sentence or two.");
+      return;
+    }
+    if (isAdmin && sharedWith !== "ALL" && sharedWith !== "ADMIN_ONLY" && teamsLoadError) {
+      setError("Could not load teams for this department. Refresh the page and try again before uploading.");
       return;
     }
 
@@ -394,7 +406,13 @@ export default function DocumentUploadPage() {
                   ]}
                   style={{ height: "44px" }}
                 />
-                {sharedWith !== "ALL" && sharedWith !== "ADMIN_ONLY" && (() => {
+                <div className="flex flex-col gap-2" style={{ padding: "12px", border: "1px solid var(--border-subtle)", borderRadius: "var(--radius-md)" }}>
+                  <label style={{ fontSize: "var(--text-xs)", fontWeight: 600, color: "var(--text-secondary)" }}>Teams</label>
+                  {!teamsLoaded && <span style={{ fontSize: "11px", color: "var(--text-muted)" }}>Loading approved teams…</span>}
+                  {teamsLoaded && teamsLoadError && <span role="alert" style={{ fontSize: "11px", color: "var(--accent-danger, #ef4444)" }}>{teamsLoadError} Refresh the page to try again.</span>}
+                  {teamsLoaded && !teamsLoadError && sharedWith === "ALL" && <span style={{ fontSize: "11px", color: "var(--text-muted)" }}>Choose a department above to view and select its teams. “All departments” shares with all departments.</span>}
+                  {teamsLoaded && !teamsLoadError && sharedWith === "ADMIN_ONLY" && <span style={{ fontSize: "11px", color: "var(--text-muted)" }}>Admin-only sharing is selected; no team access will be granted.</span>}
+                  {teamsLoaded && !teamsLoadError && sharedWith !== "ALL" && sharedWith !== "ADMIN_ONLY" && (() => {
                   const departmentTeams = teams.filter((team) => team.department === sharedWith);
                   if (!departmentTeams.length) {
                     return <span style={{ fontSize: "11px", color: "var(--text-muted)" }}>No approved teams in this department. The document will be available to all members of the department.</span>;
@@ -426,6 +444,7 @@ export default function DocumentUploadPage() {
                     </div>
                   );
                 })()}
+                </div>
                 {sharedWith === "ALL" && <span style={{ fontSize: "10px", color: "var(--text-muted)" }}>Available to members of every department. Workspace admins always have access.</span>}
                 {sharedWith === "ADMIN_ONLY" && <span style={{ fontSize: "10px", color: "var(--text-muted)" }}>Only workspace admins can view or search this document.</span>}
               </div>}

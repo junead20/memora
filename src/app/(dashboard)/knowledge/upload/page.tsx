@@ -373,10 +373,11 @@ export default function DocumentUploadPage() {
                   value={sharedWith}
                   onChange={(e) => {
                     setSharedWith(e.target.value);
-                    setDepartment(e.target.value === "ALL" ? "GENERAL" : e.target.value);
+                    setDepartment(e.target.value === "ALL" || e.target.value === "ADMIN_ONLY" ? "GENERAL" : e.target.value);
                     setTeamIds([]);
                   }}
                   options={[
+                    { value: "ADMIN_ONLY", label: "Admin only" },
                     { value: "ALL", label: "All departments" },
                     { value: "GENERAL", label: "General" },
                     { value: "ENGINEERING", label: "Engineering" },
@@ -388,7 +389,7 @@ export default function DocumentUploadPage() {
                   ]}
                   style={{ height: "44px" }}
                 />
-                {sharedWith !== "ALL" && (() => {
+                {sharedWith !== "ALL" && sharedWith !== "ADMIN_ONLY" && (() => {
                   const departmentTeams = teams.filter((team) => team.department === sharedWith);
                   if (!departmentTeams.length) {
                     return <span style={{ fontSize: "11px", color: "var(--text-muted)" }}>No approved teams in this department. The document will be available to all members of the department.</span>;
@@ -421,6 +422,7 @@ export default function DocumentUploadPage() {
                   );
                 })()}
                 {sharedWith === "ALL" && <span style={{ fontSize: "10px", color: "var(--text-muted)" }}>Available to members of every department. Workspace admins always have access.</span>}
+                {sharedWith === "ADMIN_ONLY" && <span style={{ fontSize: "10px", color: "var(--text-muted)" }}>Only workspace admins can view or search this document.</span>}
               </div>}
             </div>
 

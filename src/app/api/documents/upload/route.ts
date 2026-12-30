@@ -24,7 +24,7 @@ const metaSchema = z.object({
   title: z.string().trim().min(1, "Title is required").max(200, "Title is too long (200 chars max)"),
   sourceType: z.enum(["DOCUMENT", "EMAIL", "CHAT", "MEETING_NOTES", "MANUAL_ENTRY"]),
   department: z.enum(["GENERAL", "ENGINEERING", "HR", "FINANCE", "OPERATIONS", "SALES", "LEGAL"]),
-  sharedWith: z.enum(["ALL", "GENERAL", "ENGINEERING", "HR", "FINANCE", "OPERATIONS", "SALES", "LEGAL"]).optional(),
+  sharedWith: z.enum(["ADMIN_ONLY", "ALL", "GENERAL", "ENGINEERING", "HR", "FINANCE", "OPERATIONS", "SALES", "LEGAL"]).optional(),
   teamId: z.string().optional(),
   teamIds: z.array(z.string()).max(100).optional(),
   tags: z.string().max(MAX_TAGS * (MAX_TAG_LENGTH + 2)).optional(),
@@ -89,14 +89,16 @@ export async function POST(req: Request) {
   const meta = parsedMeta.data;
   const selectedTeamIds = user.role === "ADMIN" ? [...new Set(meta.teamIds ?? [])] : (meta.teamId ? [meta.teamId] : []);
   const sharedWithDepartments = user.role === "ADMIN"
-    ? meta.sharedWith === "ALL"
-      ? ["GENERAL", "ENGINEERING", "HR", "FINANCE", "OPERATIONS", "SALES", "LEGAL"] as Department[]
-      : selectedTeamIds.length > 0
-        ? []
-        : [((meta.sharedWith as Department | undefined) ?? meta.department) as Department]
+    ? meta.sharedWith === "ADMIN_ONLY"
+      ? []
+      : meta.sharedWith === "ALL"
+        ? ["GENERAL", "ENGINEERING", "HR", "FINANCE", "OPERATIONS", "SALES", "LEGAL"] as Department[]
+        : selectedTeamIds.length > 0
+          ? []
+          : [((meta.sharedWith as Department | undefined) ?? meta.department) as Department]
     : [];
   const documentDepartment = user.role === "ADMIN"
-    ? (meta.sharedWith === "ALL" ? "GENERAL" : ((meta.sharedWith as Department | undefined) ?? meta.department) as Department)
+    ? (meta.sharedWith === "ALL" || meta.sharedWith === "ADMIN_ONLY" ? "GENERAL" : ((meta.sharedWith as Department | undefined) ?? meta.department) as Department)
     : meta.department as Department;
 
   if (user.role !== "ADMIN" && !meta.teamId) {
@@ -116,7 +118,7 @@ export async function POST(req: Request) {
     if (!team) return jsonError("Choose an approved team you belong to and its department", 403);
   }
   if (user.role === "ADMIN" && selectedTeamIds.length > 0) {
-    if (meta.sharedWith === "ALL") return jsonError("Choose one department before selecting teams", 400);
+    if (meta.sharedWith === "ALL" || meta.sharedWith === "ADMIN_ONLY") return jsonError("Choose one department before selecting teams", 400);
     const matchingTeams = await prisma.team.findMany({
       where: { id: { in: selectedTeamIds }, orgId: user.orgId, status: "APPROVED", department: documentDepartment as Department },
       select: { id: true },
